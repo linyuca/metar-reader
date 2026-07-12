@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>METAR Reader</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --ink: #1c2733;
+      --muted: #5c6b7a;
+      --accent: #1466b8;
+      --accent-dark: #0f4f8f;
+      --border: #dbe4ee;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 640px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+    h1 { margin: 0 0 0.25rem; font-size: 1.9rem; }
+    .tagline { color: var(--muted); margin: 0 0 1.75rem; }
+    form { display: flex; gap: 0.5rem; margin-bottom: 1.75rem; }
+    input[type="text"] {
+      flex: 1;
+      font-size: 1.1rem;
+      padding: 0.65rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-transform: uppercase;
+    }
+    input[type="text"]:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    button {
+      font-size: 1.05rem;
+      padding: 0.65rem 1.3rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-dark); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem 1.75rem;
+      box-shadow: 0 1px 3px rgba(28, 39, 51, 0.06);
+    }
+    .station { font-size: 0.95rem; color: var(--muted); margin: 0 0 0.35rem; }
+    .headline { font-size: 1.35rem; font-weight: 600; margin: 0 0 1rem; }
+    ul.details { margin: 0 0 1.25rem; padding-left: 1.2rem; }
+    ul.details li { margin-bottom: 0.4rem; }
+    .obs-time { color: var(--muted); font-size: 0.9rem; margin: 0 0 1rem; }
+    .raw {
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+      background: #eef3f9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.7rem 0.9rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--muted);
+    }
+    .raw-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 0.3rem; }
+    .error {
+      background: #fdf0ef;
+      border: 1px solid #f0c4c0;
+      color: #8a2b23;
+      border-radius: 10px;
+      padding: 0.9rem 1.2rem;
+    }
+    .hint { color: var(--muted); font-size: 0.9rem; }
+    .examples a { color: var(--accent); text-decoration: none; margin-right: 0.6rem; }
+    .examples a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🛫 METAR Reader</h1>
+    <p class="tagline">Airport weather reports, translated into plain English.</p>
+
+    <form method="get" action="/">
+      <input type="text" name="code" value="{{ code }}" placeholder="Airport code, e.g. KJFK"
+             maxlength="4" autofocus autocomplete="off" spellcheck="false" required>
+      <button type="submit">Get Weather</button>
+    </form>
+
+    {% if error %}
+      <div class="error">{{ error }}</div>
+    {% elif report %}
+      <div class="card">
+        <p class="station">{{ report.station }} — {{ report.name }}</p>
+        <p class="headline">{{ report.headline }}</p>
+        {% if report.obs_time %}
+          <p class="obs-time">Observed {{ report.obs_time }}{% if report.age_minutes is not none %} ({{ report.age_minutes }} minutes ago){% endif %}</p>
+        {% endif %}
+        <ul class="details">
+          {% for line in report.details %}
+            <li>{{ line }}</li>
+          {% endfor %}
+        </ul>
+        <div class="raw-label">Raw METAR</div>
+        <div class="raw">{{ report.raw }}</div>
+      </div>
+    {% else %}
+      <p class="hint examples">Try:
+        <a href="/?code=KJFK">KJFK</a>
+        <a href="/?code=KSFO">KSFO</a>
+        <a href="/?code=KORD">KORD</a>
+        <a href="/?code=EGLL">EGLL</a>
+        <a href="/?code=RJTT">RJTT</a>
+      </p>
+    {% endif %}
+  </div>
+</body>
+</html>
